@@ -23,3 +23,4 @@ export interface DashboardService {
 }
 
 export * from "./customer";
+export * from "./product";
