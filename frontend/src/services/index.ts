@@ -2,11 +2,15 @@ import { apiCustomerService } from "./api/customers";
 import { apiDashboardService } from "./api/dashboard";
 import { apiInventoryService } from "./api/inventory";
 import { apiProductService } from "./api/products";
+import { apiPurchaseService } from "./api/purchases";
+import { apiQuotationService } from "./api/quotations";
 import { apiSupplierService } from "./api/suppliers";
 import { mockCustomerService } from "./mock/customers";
 import { mockDashboardService } from "./mock/dashboard";
 import { mockInventoryService } from "./mock/inventory";
 import { mockProductService } from "./mock/products";
+import { mockPurchaseService } from "./mock/purchases";
+import { mockQuotationService } from "./mock/quotations";
 import { mockSupplierService } from "./mock/suppliers";
 
 const useMock = import.meta.env.VITE_USE_MOCK !== "false";
@@ -15,3 +19,5 @@ export const customerService = useMock ? mockCustomerService : apiCustomerServic
 export const productService = useMock ? mockProductService : apiProductService;
 export const inventoryService = useMock ? mockInventoryService : apiInventoryService;
 export const supplierService = useMock ? mockSupplierService : apiSupplierService;
+export const purchaseService = useMock ? mockPurchaseService : apiPurchaseService;
+export const quotationService = useMock ? mockQuotationService : apiQuotationService;

@@ -26,3 +26,5 @@ export * from "./customer";
 export * from "./product";
 export * from "./inventory";
 export * from "./supplier";
+export * from "./purchase";
+export * from "./quotation";
