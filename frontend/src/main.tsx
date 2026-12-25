@@ -14,6 +14,8 @@ import Suppliers from "./pages/Suppliers";
 import SupplierProfile from "./pages/SupplierProfile";
 import Purchases from "./pages/Purchases";
 import PurchaseDetails from "./pages/PurchaseDetails";
+import Quotations from "./pages/Quotations";
+import QuotationDetails from "./pages/QuotationDetails";
 import ComingSoon from "./pages/ComingSoon";
 import "./index.css";
 
@@ -33,6 +35,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/suppliers/:id" element={<SupplierProfile />} />
           <Route path="/purchases" element={<Purchases />} />
           <Route path="/purchases/:id" element={<PurchaseDetails />} />
+          <Route path="/quotations" element={<Quotations />} />
+          <Route path="/quotations/:id" element={<QuotationDetails />} />
           {modules
             .filter(
               (m) =>
@@ -40,7 +44,8 @@ createRoot(document.getElementById("root")!).render(
                 m.path !== "/products" &&
                 m.path !== "/inventory" &&
                 m.path !== "/suppliers" &&
-                m.path !== "/purchases",
+                m.path !== "/purchases" &&
+                m.path !== "/quotations",
             )
             .map((m) => (
               <Route key={m.path} path={m.path} element={<ComingSoon title={m.label} />} />
