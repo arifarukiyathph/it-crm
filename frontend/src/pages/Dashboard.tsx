@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { SalesChart, ServiceChart } from "../components/charts/Charts";
 import { Card, Modal, StatCard, StatusBadge } from "../components/ui";
 import DataTable, { type Column } from "../components/ui/DataTable";
-import { customerService, dashboardService } from "../services";
+import { customerService, dashboardService, inventoryService } from "../services";
 import {
   categories,
   customerTypes,
@@ -43,6 +43,8 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardData>();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [customersError, setCustomersError] = useState("");
+  const [lowStockCount, setLowStockCount] = useState<number>();
+  const [lowStockError, setLowStockError] = useState("");
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -61,12 +63,24 @@ export default function Dashboard() {
       .catch((e: Error) => setCustomersError(e.message));
   }, []);
 
+  const loadLowStock = useCallback(() => {
+    inventoryService
+      .getSummary()
+      .then((summary) => {
+        setLowStockCount(summary.lowStock);
+        setLowStockError("");
+      })
+      .catch((e: Error) => setLowStockError(e.message));
+  }, []);
+
   useEffect(() => {
     dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     loadCustomers();
+    loadLowStock();
 
     const onSync = () => {
       loadCustomers();
+      loadLowStock();
       dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     };
     window.addEventListener("focus", onSync);
@@ -75,7 +89,7 @@ export default function Dashboard() {
       window.removeEventListener("focus", onSync);
       window.removeEventListener("storage", onSync);
     };
-  }, [loadCustomers]);
+  }, [loadCustomers, loadLowStock]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -124,7 +138,7 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-slate-500">
-          Customer summary uses current customer records. All other cards, charts, and tables show sample data.
+          Customer summary and low stock count use current records. All other cards, charts, and tables show sample data.
         </p>
       </div>
 
@@ -188,7 +202,11 @@ export default function Dashboard() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Sales this month" value={inr(data.revenue)} note="December 2026 · Sample data" />
           <StatCard label="Outstanding payments" value={inr(data.outstanding)} note="Across unpaid invoices · Sample data" />
-          <StatCard label="Low stock items" value={String(data.lowStock)} note="Below reorder level · Sample data" />
+          <StatCard
+            label="Low stock items"
+            value={lowStockError ? "—" : lowStockCount === undefined ? "…" : String(lowStockCount)}
+            note={lowStockError ? "Could not load inventory count" : "At or below reorder level · From inventory records"}
+          />
           <StatCard label="AMCs expiring" value={String(data.amcExpiring)} note="In the next 30 days · Sample data" />
         </div>
         <div className="grid gap-4 lg:grid-cols-3">

@@ -8,6 +8,8 @@ import Customers from "./pages/Customers";
 import CustomerProfile from "./pages/CustomerProfile";
 import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
+import Inventory from "./pages/Inventory";
+import InventoryDetails from "./pages/InventoryDetails";
 import ComingSoon from "./pages/ComingSoon";
 import "./index.css";
 
@@ -21,8 +23,10 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/customers/:id" element={<CustomerProfile />} />
           <Route path="/products" element={<Products />} />
           <Route path="/products/:id" element={<ProductDetails />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/inventory/:productId" element={<InventoryDetails />} />
           {modules
-            .filter((m) => m.path !== "/customers" && m.path !== "/products")
+            .filter((m) => m.path !== "/customers" && m.path !== "/products" && m.path !== "/inventory")
             .map((m) => (
               <Route key={m.path} path={m.path} element={<ComingSoon title={m.label} />} />
             ))}
