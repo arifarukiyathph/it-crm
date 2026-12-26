@@ -7,6 +7,7 @@ import { apiProductService } from "./api/products";
 import { apiPurchaseService } from "./api/purchases";
 import { apiQuotationService } from "./api/quotations";
 import { apiSaleService } from "./api/sales";
+import { apiServiceRequestService } from "./api/services";
 import { apiSupplierService } from "./api/suppliers";
 import { mockCustomerService } from "./mock/customers";
 import { mockDashboardService } from "./mock/dashboard";
@@ -17,6 +18,7 @@ import { mockProductService } from "./mock/products";
 import { mockPurchaseService } from "./mock/purchases";
 import { mockQuotationService } from "./mock/quotations";
 import { mockSaleService } from "./mock/sales";
+import { mockServiceRequestService } from "./mock/services";
 import { mockSupplierService } from "./mock/suppliers";
 
 const useMock = import.meta.env.VITE_USE_MOCK !== "false";
@@ -30,3 +32,4 @@ export const quotationService = useMock ? mockQuotationService : apiQuotationSer
 export const saleService = useMock ? mockSaleService : apiSaleService;
 export const invoiceService = useMock ? mockInvoiceService : apiInvoiceService;
 export const paymentService = useMock ? mockPaymentService : apiPaymentService;
+export const serviceRequestService = useMock ? mockServiceRequestService : apiServiceRequestService;

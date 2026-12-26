@@ -1,17 +1,5 @@
-export const categories = ["Installation", "Maintenance", "Troubleshooting", "Repair"] as const;
-export const statuses = ["Open", "In progress", "Completed"] as const;
+import type { ServiceRequest } from "./service";
 
-export interface ServiceRequestRecord {
-  id: string;
-  customerId: string;
-  category: (typeof categories)[number];
-  status: (typeof statuses)[number];
-  date: string;
-}
-export interface ServiceRequest extends ServiceRequestRecord {
-  customerName: string;
-  customerExists?: boolean;
-}
 export interface Point { label: string; value: number }
 export interface DashboardData {
   revenue: number; outstanding: number; lowStock: number; amcExpiring: number;
@@ -31,3 +19,4 @@ export * from "./quotation";
 export * from "./sale";
 export * from "./invoice";
 export * from "./payment";
+export * from "./service";

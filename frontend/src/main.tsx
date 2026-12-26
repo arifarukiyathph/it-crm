@@ -22,6 +22,8 @@ import Invoices from "./pages/Invoices";
 import InvoiceDetails from "./pages/InvoiceDetails";
 import Payments from "./pages/Payments";
 import PaymentDetails from "./pages/PaymentDetails";
+import Services from "./pages/Services";
+import ServiceRequestDetails from "./pages/ServiceRequestDetails";
 import ComingSoon from "./pages/ComingSoon";
 import "./index.css";
 
@@ -49,6 +51,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/invoices/:id" element={<InvoiceDetails />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/payments/:id" element={<PaymentDetails />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/services/:id" element={<ServiceRequestDetails />} />
           {modules
             .filter(
               (m) =>
@@ -60,7 +64,8 @@ createRoot(document.getElementById("root")!).render(
                 m.path !== "/quotations" &&
                 m.path !== "/sales" &&
                 m.path !== "/invoices" &&
-                m.path !== "/payments",
+                m.path !== "/payments" &&
+                m.path !== "/services",
             )
             .map((m) => (
               <Route key={m.path} path={m.path} element={<ComingSoon title={m.label} />} />

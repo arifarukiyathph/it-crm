@@ -186,7 +186,7 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-slate-500">
-          Customer summary, completed sales, outstanding payments, and low stock count use current records. All other cards, charts, and tables show sample data.
+          AMCs expiring shows sample data. All other cards, charts, and tables use current module records.
         </p>
       </div>
 
@@ -274,11 +274,11 @@ export default function Dashboard() {
               )}
             </Card>
           </div>
-          <Card title="Service requests by category (Sample data)">
+          <Card title="Service requests by category">
             <ServiceChart data={categories.map((c) => ({ label: c, value: data.requests.filter((r) => r.category === c).length }))} />
           </Card>
         </div>
-        <Card title="Recent service requests (Sample data)">
+        <Card title="Recent service requests">
           <div className="mb-3 flex flex-wrap gap-2">
             <input className={field} placeholder="Search request, customer ID or name" aria-label="Search requests" value={query} onChange={(e) => setQuery(e.target.value)} />
             <select className={field} aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>

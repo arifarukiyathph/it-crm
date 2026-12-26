@@ -1,24 +1,10 @@
 import { dashboardMock } from "../../mocks/dashboard";
-import type { DashboardService, ServiceRequest, ServiceRequestRecord } from "../../types";
-import { mockCustomerService } from "./customers";
-
-async function resolveRequests(records: ServiceRequestRecord[]): Promise<ServiceRequest[]> {
-  const customers = await mockCustomerService.list();
-  const byId = new Map(customers.map((c) => [c.id, c]));
-
-  return records.map((record) => {
-    const customer = byId.get(record.customerId);
-    return {
-      ...record,
-      customerName: customer?.name ?? "Deleted customer",
-      customerExists: Boolean(customer),
-    };
-  });
-}
+import type { DashboardService } from "../../types";
+import { mockServiceRequestService } from "./services";
 
 export const mockDashboardService: DashboardService = {
   async getDashboard() {
-    const requests = await resolveRequests(dashboardMock.requests);
+    const requests = await mockServiceRequestService.list();
     return structuredClone({
       revenue: dashboardMock.revenue,
       outstanding: dashboardMock.outstanding,
@@ -30,7 +16,6 @@ export const mockDashboardService: DashboardService = {
   },
 
   async getServiceRequestsByCustomer(customerId) {
-    const matching = dashboardMock.requests.filter((r) => r.customerId === customerId);
-    return structuredClone(await resolveRequests(matching));
+    return structuredClone(await mockServiceRequestService.list({ customerId }));
   },
 };
