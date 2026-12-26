@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import QuotationFormModal from "../components/quotations/QuotationFormModal";
 import { QuotationStatusBadge } from "../components/quotations/QuotationStatusBadge";
+import { BusinessHeaderBlock } from "../components/settings/BusinessHeaderBlock";
 import { Card, ConfirmDialog } from "../components/ui";
-import { customerService, productService, quotationService } from "../services";
-import type { Customer, Product, Quotation, QuotationInput } from "../types";
+import { customerService, productService, quotationService, settingsService } from "../services";
+import type { BusinessSettings, Customer, Product, Quotation, QuotationInput } from "../types";
 
 const inr = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -48,6 +49,7 @@ export default function QuotationDetails() {
   const [quotation, setQuotation] = useState<Quotation>();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [settings, setSettings] = useState<BusinessSettings>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -66,14 +68,16 @@ export default function QuotationDetails() {
     setLoading(true);
     setError("");
     try {
-      const [qt, customerRows, productRows] = await Promise.all([
+      const [qt, customerRows, productRows, bizSettings] = await Promise.all([
         quotationService.getById(id),
         customerService.list(),
         productService.list(),
+        settingsService.get(),
       ]);
       setQuotation(qt);
       setCustomers(customerRows);
       setProducts(productRows);
+      setSettings(bizSettings);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load quotation.");
     } finally {
@@ -190,10 +194,10 @@ export default function QuotationDetails() {
         className="rounded-lg border border-slate-200 bg-white p-6"
       >
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand">Business CRM</p>
-            <h1 className="mt-1 text-2xl font-semibold text-ink">Quotation</h1>
-            <p className="mt-1 font-mono text-sm font-medium text-slate-600">{quotation.id}</p>
+          <div className="space-y-1">
+            <BusinessHeaderBlock settings={settings} />
+            <h1 className="text-2xl font-semibold text-ink">Quotation</h1>
+            <p className="font-mono text-sm font-medium text-slate-600">{quotation.id}</p>
           </div>
           <div className="space-y-1 text-left sm:text-right">
             <QuotationStatusBadge status={quotation.status} />

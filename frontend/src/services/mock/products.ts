@@ -1,6 +1,13 @@
 import { productsMock } from "../../mocks/products";
 import type { Product, ProductFilters, ProductInput, ProductService } from "../../types";
 
+type ProductCreatedListener = (productId: string) => void | Promise<void>;
+let onProductCreated: ProductCreatedListener | undefined;
+
+export function registerOnProductCreated(listener: ProductCreatedListener) {
+  onProductCreated = listener;
+}
+
 const STORAGE_KEY = "it_crm_mock_products_v1";
 const NEXT_ID_KEY = "it_crm_mock_product_next_id_v1";
 
@@ -147,6 +154,9 @@ export const mockProductService: ProductService = {
     };
     store = [...store, created];
     persist();
+    if (onProductCreated) {
+      await onProductCreated(created.id);
+    }
     return structuredClone(created);
   },
 

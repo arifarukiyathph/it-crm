@@ -24,3 +24,4 @@ export * from "./amc";
 export * from "./warranty";
 export * from "./employee";
 export * from "./report";
+export * from "./settings";

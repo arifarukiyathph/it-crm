@@ -2,12 +2,14 @@ import { invoicesMock } from "../../mocks/invoices";
 import type { Invoice, InvoiceFilters, InvoiceService } from "../../types";
 import { mockCustomerService } from "./customers";
 import { mockSaleService } from "./sales";
+import { mockSettingsService } from "./settings";
 
 const STORAGE_KEY = "it_crm_mock_invoices_v1";
 const NEXT_ID_KEY = "it_crm_mock_invoice_next_id_v1";
 
 function parseIdNumber(id: string): number {
-  const num = Number.parseInt(id.replace(/\D+/g, ""), 10);
+  const match = id.match(/(\d+)$/);
+  const num = match ? Number.parseInt(match[1], 10) : 0;
   return Number.isFinite(num) ? num : 0;
 }
 
@@ -65,12 +67,12 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function nextInvoiceNumber(): string {
+function nextInvoiceNumber(prefix: string): string {
   const existing = new Set(store.map((inv) => inv.id));
-  while (existing.has(`INV-${nextIdSeq}`)) {
+  while (existing.has(`${prefix}${nextIdSeq}`)) {
     nextIdSeq += 1;
   }
-  const id = `INV-${nextIdSeq}`;
+  const id = `${prefix}${nextIdSeq}`;
   nextIdSeq += 1;
   persistNextId();
   return id;
@@ -123,10 +125,13 @@ export const mockInvoiceService: InvoiceService = {
       throw new Error(`Sale "${saleId}" already has an invoice ("${existing.id}").`);
     }
 
-    const customer = await mockCustomerService.getById(sale.customerId);
+    const [customer, settings] = await Promise.all([
+      mockCustomerService.getById(sale.customerId),
+      mockSettingsService.get(),
+    ]);
 
     const invoice: Invoice = {
-      id: nextInvoiceNumber(),
+      id: nextInvoiceNumber(settings.invoicePrefix || "INV-"),
       saleId: sale.id,
       date: sale.date,
       customerId: customer.id,

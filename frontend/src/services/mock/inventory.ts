@@ -11,7 +11,8 @@ import type {
   StockMovementRecord,
   StockStatus,
 } from "../../types";
-import { mockProductService } from "./products";
+import { mockProductService, registerOnProductCreated } from "./products";
+import { mockSettingsService } from "./settings";
 
 const CONFIG_KEY = "it_crm_mock_inventory_v1";
 const MOVEMENTS_KEY = "it_crm_mock_stock_movements_v1";
@@ -191,6 +192,21 @@ function upsertConfig(productId: string, updater: (prev: InventoryConfigRecord) 
   }
   return updated;
 }
+
+registerOnProductCreated(async (productId) => {
+  if (configs.some((c) => c.productId === productId)) return;
+  const settings = await mockSettingsService.get();
+  configs = [
+    ...configs,
+    {
+      productId,
+      currentStock: 0,
+      reorderLevel: Math.max(0, Math.trunc(settings.defaultLowStockLevel)),
+      updatedAt: todayIso(),
+    },
+  ];
+  persistAll();
+});
 
 export const mockInventoryService: InventoryService = {
   async list(filters) {

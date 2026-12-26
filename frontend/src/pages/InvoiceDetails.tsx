@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { BusinessHeaderBlock } from "../components/settings/BusinessHeaderBlock";
 import { Card } from "../components/ui";
-import { invoiceService } from "../services";
-import type { Invoice } from "../types";
+import { invoiceService, settingsService } from "../services";
+import type { BusinessSettings, Invoice } from "../types";
 
 const inr = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -43,6 +44,7 @@ export default function InvoiceDetails() {
   const { id } = useParams<{ id: string }>();
 
   const [invoice, setInvoice] = useState<Invoice>();
+  const [settings, setSettings] = useState<BusinessSettings>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -55,8 +57,12 @@ export default function InvoiceDetails() {
     setLoading(true);
     setError("");
     try {
-      const data = await invoiceService.getById(id);
+      const [data, bizSettings] = await Promise.all([
+        invoiceService.getById(id),
+        settingsService.get(),
+      ]);
       setInvoice(data);
+      setSettings(bizSettings);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load invoice.");
     } finally {
@@ -110,10 +116,10 @@ export default function InvoiceDetails() {
         className="rounded-lg border border-slate-200 bg-white p-6"
       >
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand">Business CRM</p>
-            <h1 className="mt-1 text-2xl font-semibold text-ink">Tax Invoice</h1>
-            <p className="mt-1 font-mono text-sm font-semibold text-slate-700">{invoice.id}</p>
+          <div className="space-y-1">
+            <BusinessHeaderBlock settings={settings} />
+            <h1 className="text-2xl font-semibold text-ink">Tax Invoice</h1>
+            <p className="font-mono text-sm font-semibold text-slate-700">{invoice.id}</p>
           </div>
           <div className="space-y-1 text-left sm:text-right">
             <span className="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
