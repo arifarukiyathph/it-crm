@@ -222,7 +222,7 @@ export default function AmcForm({
             </span>
           </p>
           <div
-            className={`max-h-44 space-y-1.5 overflow-y-auto rounded-md border bg-slate-50 p-2.5 ${
+            className={`max-h-36 space-y-1.5 overflow-y-auto rounded-md border bg-slate-50 p-2.5 ${
               errors.productIds ? "border-red-500" : "border-slate-300"
             }`}
           >
@@ -258,7 +258,7 @@ export default function AmcForm({
           <textarea
             id="amc-notes"
             name="notes"
-            rows={3}
+            rows={2}
             maxLength={500}
             className={`${fieldClass} w-full ${errBorder(errors.notes)}`}
             placeholder="SLA details, visit schedule, parts coverage…"

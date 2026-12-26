@@ -21,3 +21,4 @@ export * from "./invoice";
 export * from "./payment";
 export * from "./service";
 export * from "./amc";
+export * from "./warranty";
