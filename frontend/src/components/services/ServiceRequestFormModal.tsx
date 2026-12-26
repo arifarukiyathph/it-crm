@@ -1,4 +1,4 @@
-import type { Customer, ServiceRequest, ServiceRequestInput } from "../../types";
+import type { Customer, Employee, ServiceRequest, ServiceRequestInput } from "../../types";
 import { Modal } from "../ui";
 import ServiceRequestForm from "./ServiceRequestForm";
 import type { ServiceRequestFormValues } from "./validation";
@@ -19,11 +19,13 @@ function toFormValues(req: ServiceRequest): ServiceRequestFormValues {
 export default function ServiceRequestFormModal({
   request,
   customers,
+  activeEmployees,
   onSave,
   onClose,
 }: {
   request?: ServiceRequest;
   customers: Customer[];
+  activeEmployees: Employee[];
   onSave: (input: ServiceRequestInput) => Promise<void>;
   onClose: () => void;
 }) {
@@ -37,6 +39,7 @@ export default function ServiceRequestFormModal({
     >
       <ServiceRequestForm
         customers={customers}
+        activeEmployees={activeEmployees}
         initialValues={request ? toFormValues(request) : undefined}
         submitLabel={isEditing ? "Save changes" : "Add request"}
         onSubmit={onSave}

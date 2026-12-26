@@ -28,6 +28,8 @@ import Amc from "./pages/Amc";
 import AmcDetails from "./pages/AmcDetails";
 import WarrantyPage from "./pages/Warranty";
 import WarrantyDetails from "./pages/WarrantyDetails";
+import Employees from "./pages/Employees";
+import EmployeeProfile from "./pages/EmployeeProfile";
 import ComingSoon from "./pages/ComingSoon";
 import "./index.css";
 
@@ -61,6 +63,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/amc/:id" element={<AmcDetails />} />
           <Route path="/warranty" element={<WarrantyPage />} />
           <Route path="/warranty/:id" element={<WarrantyDetails />} />
+          <Route path="/employees" element={<Employees />} />
+          <Route path="/employees/:id" element={<EmployeeProfile />} />
           {modules
             .filter(
               (m) =>
@@ -75,7 +79,8 @@ createRoot(document.getElementById("root")!).render(
                 m.path !== "/payments" &&
                 m.path !== "/services" &&
                 m.path !== "/amc" &&
-                m.path !== "/warranty",
+                m.path !== "/warranty" &&
+                m.path !== "/employees",
             )
             .map((m) => (
               <Route key={m.path} path={m.path} element={<ComingSoon title={m.label} />} />

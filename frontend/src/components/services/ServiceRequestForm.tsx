@@ -4,6 +4,7 @@ import {
   servicePriorities,
   statuses,
   type Customer,
+  type Employee,
   type ServiceCategory,
   type ServicePriority,
   type ServiceRequestInput,
@@ -36,6 +37,7 @@ const emptyValues: ServiceRequestFormValues = {
 
 interface ServiceRequestFormProps {
   customers: Customer[];
+  activeEmployees: Employee[];
   initialValues?: ServiceRequestFormValues;
   submitLabel: string;
   onSubmit: (input: ServiceRequestInput) => Promise<void>;
@@ -44,6 +46,7 @@ interface ServiceRequestFormProps {
 
 export default function ServiceRequestForm({
   customers,
+  activeEmployees,
   initialValues,
   submitLabel,
   onSubmit,
@@ -193,17 +196,35 @@ export default function ServiceRequestForm({
           <label htmlFor="sr-technician" className="mb-1 block text-sm font-medium text-ink">
             Technician name <span className="text-red-600">*</span>
           </label>
-          <input
-            id="sr-technician"
-            name="technicianName"
-            type="text"
-            className={inputClass("technicianName")}
-            placeholder="e.g., Rahul More"
-            value={values.technicianName}
-            onChange={(e) => updateField("technicianName", e.target.value)}
-            onBlur={() => handleBlur("technicianName")}
-            aria-invalid={Boolean(errors.technicianName)}
-          />
+          {(() => {
+            const savedTech = initialValues?.technicianName.trim() ?? "";
+            const isLegacy =
+              Boolean(savedTech) &&
+              !activeEmployees.some(
+                (emp) => emp.name.trim().toLowerCase() === savedTech.toLowerCase(),
+              );
+            return (
+              <select
+                id="sr-technician"
+                name="technicianName"
+                className={inputClass("technicianName")}
+                value={values.technicianName}
+                onChange={(e) => updateField("technicianName", e.target.value)}
+                onBlur={() => handleBlur("technicianName")}
+                aria-invalid={Boolean(errors.technicianName)}
+              >
+                <option value="">Select active employee…</option>
+                {isLegacy && (
+                  <option value={savedTech}>{savedTech} (saved / inactive)</option>
+                )}
+                {activeEmployees.map((emp) => (
+                  <option key={emp.id} value={emp.name}>
+                    {emp.name} — {emp.role}
+                  </option>
+                ))}
+              </select>
+            );
+          })()}
           {errors.technicianName && <p className="mt-1 text-xs text-red-600">{errors.technicianName}</p>}
         </div>
 

@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { PriorityBadge } from "../components/services/PriorityBadge";
 import ServiceRequestFormModal from "../components/services/ServiceRequestFormModal";
 import { Card, ConfirmDialog, StatusBadge } from "../components/ui";
-import { customerService, serviceRequestService } from "../services";
-import type { Customer, ServiceRequest, ServiceRequestInput } from "../types";
+import { customerService, employeeService, serviceRequestService } from "../services";
+import type { Customer, Employee, ServiceRequest, ServiceRequestInput } from "../types";
 
 const inr = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -28,6 +28,7 @@ export default function ServiceRequestDetails() {
 
   const [request, setRequest] = useState<ServiceRequest>();
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [activeEmployees, setActiveEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -46,12 +47,14 @@ export default function ServiceRequestDetails() {
     setLoading(true);
     setError("");
     try {
-      const [req, customerRows] = await Promise.all([
+      const [req, customerRows, employeeRows] = await Promise.all([
         serviceRequestService.getById(id),
         customerService.list(),
+        employeeService.list({ status: "Active" }),
       ]);
       setRequest(req);
       setCustomers(customerRows);
+      setActiveEmployees(employeeRows);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load service request.");
     } finally {
@@ -214,6 +217,7 @@ export default function ServiceRequestDetails() {
         <ServiceRequestFormModal
           request={request}
           customers={customers}
+          activeEmployees={activeEmployees}
           onSave={handleSave}
           onClose={() => setEditOpen(false)}
         />

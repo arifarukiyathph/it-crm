@@ -4,12 +4,13 @@ import { PriorityBadge } from "../components/services/PriorityBadge";
 import ServiceRequestFormModal from "../components/services/ServiceRequestFormModal";
 import { Card, ConfirmDialog, StatCard, StatusBadge, fieldClass } from "../components/ui";
 import DataTable, { type Column } from "../components/ui/DataTable";
-import { customerService, serviceRequestService } from "../services";
+import { customerService, employeeService, serviceRequestService } from "../services";
 import {
   categories,
   servicePriorities,
   statuses,
   type Customer,
+  type Employee,
   type ServiceCategory,
   type ServicePriority,
   type ServiceRequest,
@@ -93,6 +94,7 @@ export default function Services() {
   const [allRequests, setAllRequests] = useState<ServiceRequest[]>([]);
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [activeEmployees, setActiveEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -123,14 +125,16 @@ export default function Services() {
   const loadData = useCallback(async (filters: ServiceRequestFilters) => {
     try {
       setLoadError("");
-      const [summaryRows, filteredRows, customerRows] = await Promise.all([
+      const [summaryRows, filteredRows, customerRows, employeeRows] = await Promise.all([
         serviceRequestService.list(),
         serviceRequestService.list(filters),
         customerService.list(),
+        employeeService.list({ status: "Active" }),
       ]);
       setAllRequests(summaryRows);
       setRequests(filteredRows);
       setCustomers(customerRows);
+      setActiveEmployees(employeeRows);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Failed to load service requests.");
     } finally {
@@ -374,6 +378,7 @@ export default function Services() {
         <ServiceRequestFormModal
           request={formModal.request}
           customers={customers}
+          activeEmployees={activeEmployees}
           onSave={handleSave}
           onClose={() => setFormModal({ open: false })}
         />
