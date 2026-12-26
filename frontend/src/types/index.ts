@@ -28,3 +28,4 @@ export * from "./inventory";
 export * from "./supplier";
 export * from "./purchase";
 export * from "./quotation";
+export * from "./sale";

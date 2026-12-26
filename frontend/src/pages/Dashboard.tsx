@@ -4,13 +4,15 @@ import { Link } from "react-router-dom";
 import { SalesChart, ServiceChart } from "../components/charts/Charts";
 import { Card, Modal, StatCard, StatusBadge } from "../components/ui";
 import DataTable, { type Column } from "../components/ui/DataTable";
-import { customerService, dashboardService, inventoryService } from "../services";
+import { customerService, dashboardService, inventoryService, saleService } from "../services";
 import {
   categories,
   customerTypes,
   statuses,
   type Customer,
   type DashboardData,
+  type Point,
+  type Sale,
   type ServiceRequest,
 } from "../types";
 
@@ -45,6 +47,8 @@ export default function Dashboard() {
   const [customersError, setCustomersError] = useState("");
   const [lowStockCount, setLowStockCount] = useState<number>();
   const [lowStockError, setLowStockError] = useState("");
+  const [completedSales, setCompletedSales] = useState<Sale[]>([]);
+  const [salesError, setSalesError] = useState("");
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -73,14 +77,26 @@ export default function Dashboard() {
       .catch((e: Error) => setLowStockError(e.message));
   }, []);
 
+  const loadCompletedSales = useCallback(() => {
+    saleService
+      .list({ status: "Completed" })
+      .then((list) => {
+        setCompletedSales(list);
+        setSalesError("");
+      })
+      .catch((e: Error) => setSalesError(e.message));
+  }, []);
+
   useEffect(() => {
     dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     loadCustomers();
     loadLowStock();
+    loadCompletedSales();
 
     const onSync = () => {
       loadCustomers();
       loadLowStock();
+      loadCompletedSales();
       dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     };
     window.addEventListener("focus", onSync);
@@ -89,7 +105,7 @@ export default function Dashboard() {
       window.removeEventListener("focus", onSync);
       window.removeEventListener("storage", onSync);
     };
-  }, [loadCustomers, loadLowStock]);
+  }, [loadCustomers, loadLowStock, loadCompletedSales]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -129,6 +145,24 @@ export default function Dashboard() {
     value: customers.filter((c) => c.type === type).length,
   }));
 
+  const now = new Date();
+  const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const currentMonthLabel = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(now);
+  const monthlySales: Point[] = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const label = new Intl.DateTimeFormat("en-IN", { month: "short" }).format(d);
+    const value = Math.round(
+      completedSales
+        .filter((s) => s.date.startsWith(key))
+        .reduce((sum, s) => sum + s.total, 0),
+    );
+    return { label, value };
+  });
+  const salesThisMonth = completedSales
+    .filter((s) => s.date.startsWith(currentMonthKey))
+    .reduce((sum, s) => sum + s.total, 0);
+
   const q = query.trim().toLowerCase();
   const rows = data.requests.filter((r) =>
     `${r.id} ${r.customerId} ${r.customerName}`.toLowerCase().includes(q) && (!status || r.status === status) && (!category || r.category === category));
@@ -138,7 +172,7 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-slate-500">
-          Customer summary and low stock count use current records. All other cards, charts, and tables show sample data.
+          Customer summary, completed sales, and low stock count use current records. All other cards, charts, and tables show sample data.
         </p>
       </div>
 
@@ -194,13 +228,16 @@ export default function Dashboard() {
         )}
       </section>
 
-      <section aria-label="Sample business overview" className="space-y-4 pt-2">
+      <section aria-label="Business overview" className="space-y-4 pt-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">Business overview</h2>
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Sample data</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Sales this month" value={inr(data.revenue)} note="December 2026 · Sample data" />
+          <StatCard
+            label="Sales this month"
+            value={salesError ? "—" : inr(salesThisMonth)}
+            note={salesError ? "Could not load completed sales" : `${currentMonthLabel} · From completed sales`}
+          />
           <StatCard label="Outstanding payments" value={inr(data.outstanding)} note="Across unpaid invoices · Sample data" />
           <StatCard
             label="Low stock items"
@@ -210,7 +247,15 @@ export default function Dashboard() {
           <StatCard label="AMCs expiring" value={String(data.amcExpiring)} note="In the next 30 days · Sample data" />
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
-          <div className="min-w-0 lg:col-span-2"><Card title="Monthly sales (Sample data)"><SalesChart data={data.sales} /></Card></div>
+          <div className="min-w-0 lg:col-span-2">
+            <Card title="Monthly sales (Completed sales)">
+              {salesError ? (
+                <p role="alert" className="text-sm text-red-700">Could not load monthly sales: {salesError}</p>
+              ) : (
+                <SalesChart data={monthlySales} />
+              )}
+            </Card>
+          </div>
           <Card title="Service requests by category (Sample data)">
             <ServiceChart data={categories.map((c) => ({ label: c, value: data.requests.filter((r) => r.category === c).length }))} />
           </Card>
