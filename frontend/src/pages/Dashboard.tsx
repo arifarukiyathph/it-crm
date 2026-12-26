@@ -16,6 +16,7 @@ import {
   type ServiceRequest,
 } from "../types";
 
+const useMock = import.meta.env.VITE_USE_MOCK !== "false";
 const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 const chartColors = ["#0F6E8C", "#14213D", "#D69E2E", "#7C9885"];
 const columns: Column<ServiceRequest>[] = [
@@ -200,7 +201,9 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-slate-500">
-          All cards, charts, and tables use current module records.
+          {useMock
+            ? "All cards, charts, and tables are calculated from current module records (mock sample data stored locally in this browser)."
+            : "All cards, charts, and tables use current module records."}
         </p>
       </div>
 
@@ -274,7 +277,7 @@ export default function Dashboard() {
           <StatCard
             label="Low stock items"
             value={lowStockError ? "—" : lowStockCount === undefined ? "…" : String(lowStockCount)}
-            note={lowStockError ? "Could not load inventory count" : "At or below reorder level · From inventory records"}
+            note={lowStockError ? "Could not load inventory count" : "1 to reorder level (excl. out of stock) · From inventory records"}
           />
           <StatCard
             label="AMCs expiring"

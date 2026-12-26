@@ -23,3 +23,4 @@ export * from "./service";
 export * from "./amc";
 export * from "./warranty";
 export * from "./employee";
+export * from "./report";
