@@ -30,3 +30,4 @@ export * from "./purchase";
 export * from "./quotation";
 export * from "./sale";
 export * from "./invoice";
+export * from "./payment";

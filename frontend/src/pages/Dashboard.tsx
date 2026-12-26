@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { SalesChart, ServiceChart } from "../components/charts/Charts";
 import { Card, Modal, StatCard, StatusBadge } from "../components/ui";
 import DataTable, { type Column } from "../components/ui/DataTable";
-import { customerService, dashboardService, inventoryService, saleService } from "../services";
+import { customerService, dashboardService, inventoryService, paymentService, saleService } from "../services";
 import {
   categories,
   customerTypes,
@@ -49,6 +49,8 @@ export default function Dashboard() {
   const [lowStockError, setLowStockError] = useState("");
   const [completedSales, setCompletedSales] = useState<Sale[]>([]);
   const [salesError, setSalesError] = useState("");
+  const [outstandingBalance, setOutstandingBalance] = useState<number>();
+  const [outstandingError, setOutstandingError] = useState("");
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -87,16 +89,28 @@ export default function Dashboard() {
       .catch((e: Error) => setSalesError(e.message));
   }, []);
 
+  const loadOutstanding = useCallback(() => {
+    paymentService
+      .getSummary()
+      .then((summary) => {
+        setOutstandingBalance(summary.totalOutstanding);
+        setOutstandingError("");
+      })
+      .catch((e: Error) => setOutstandingError(e.message));
+  }, []);
+
   useEffect(() => {
     dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     loadCustomers();
     loadLowStock();
     loadCompletedSales();
+    loadOutstanding();
 
     const onSync = () => {
       loadCustomers();
       loadLowStock();
       loadCompletedSales();
+      loadOutstanding();
       dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     };
     window.addEventListener("focus", onSync);
@@ -105,7 +119,7 @@ export default function Dashboard() {
       window.removeEventListener("focus", onSync);
       window.removeEventListener("storage", onSync);
     };
-  }, [loadCustomers, loadLowStock, loadCompletedSales]);
+  }, [loadCustomers, loadLowStock, loadCompletedSales, loadOutstanding]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -172,7 +186,7 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-slate-500">
-          Customer summary, completed sales, and low stock count use current records. All other cards, charts, and tables show sample data.
+          Customer summary, completed sales, outstanding payments, and low stock count use current records. All other cards, charts, and tables show sample data.
         </p>
       </div>
 
@@ -238,7 +252,11 @@ export default function Dashboard() {
             value={salesError ? "—" : inr(salesThisMonth)}
             note={salesError ? "Could not load completed sales" : `${currentMonthLabel} · From completed sales`}
           />
-          <StatCard label="Outstanding payments" value={inr(data.outstanding)} note="Across unpaid invoices · Sample data" />
+          <StatCard
+            label="Outstanding payments"
+            value={outstandingError ? "—" : outstandingBalance === undefined ? "…" : inr(outstandingBalance)}
+            note={outstandingError ? "Could not load outstanding balance" : "Across unpaid invoices · From payment records"}
+          />
           <StatCard
             label="Low stock items"
             value={lowStockError ? "—" : lowStockCount === undefined ? "…" : String(lowStockCount)}
