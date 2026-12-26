@@ -1,6 +1,7 @@
 import { apiCustomerService } from "./api/customers";
 import { apiDashboardService } from "./api/dashboard";
 import { apiInventoryService } from "./api/inventory";
+import { apiInvoiceService } from "./api/invoices";
 import { apiProductService } from "./api/products";
 import { apiPurchaseService } from "./api/purchases";
 import { apiQuotationService } from "./api/quotations";
@@ -9,6 +10,7 @@ import { apiSupplierService } from "./api/suppliers";
 import { mockCustomerService } from "./mock/customers";
 import { mockDashboardService } from "./mock/dashboard";
 import { mockInventoryService } from "./mock/inventory";
+import { mockInvoiceService } from "./mock/invoices";
 import { mockProductService } from "./mock/products";
 import { mockPurchaseService } from "./mock/purchases";
 import { mockQuotationService } from "./mock/quotations";
@@ -24,3 +26,4 @@ export const supplierService = useMock ? mockSupplierService : apiSupplierServic
 export const purchaseService = useMock ? mockPurchaseService : apiPurchaseService;
 export const quotationService = useMock ? mockQuotationService : apiQuotationService;
 export const saleService = useMock ? mockSaleService : apiSaleService;
+export const invoiceService = useMock ? mockInvoiceService : apiInvoiceService;
