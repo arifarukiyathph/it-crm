@@ -1,3 +1,4 @@
+import { apiAmcService } from "./api/amc";
 import { apiCustomerService } from "./api/customers";
 import { apiDashboardService } from "./api/dashboard";
 import { apiInventoryService } from "./api/inventory";
@@ -9,6 +10,7 @@ import { apiQuotationService } from "./api/quotations";
 import { apiSaleService } from "./api/sales";
 import { apiServiceRequestService } from "./api/services";
 import { apiSupplierService } from "./api/suppliers";
+import { mockAmcService } from "./mock/amc";
 import { mockCustomerService } from "./mock/customers";
 import { mockDashboardService } from "./mock/dashboard";
 import { mockInventoryService } from "./mock/inventory";
@@ -33,3 +35,4 @@ export const saleService = useMock ? mockSaleService : apiSaleService;
 export const invoiceService = useMock ? mockInvoiceService : apiInvoiceService;
 export const paymentService = useMock ? mockPaymentService : apiPaymentService;
 export const serviceRequestService = useMock ? mockServiceRequestService : apiServiceRequestService;
+export const amcService = useMock ? mockAmcService : apiAmcService;

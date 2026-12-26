@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { SalesChart, ServiceChart } from "../components/charts/Charts";
 import { Card, Modal, StatCard, StatusBadge } from "../components/ui";
 import DataTable, { type Column } from "../components/ui/DataTable";
-import { customerService, dashboardService, inventoryService, paymentService, saleService } from "../services";
+import { amcService, customerService, dashboardService, inventoryService, paymentService, saleService } from "../services";
 import {
   categories,
   customerTypes,
@@ -51,6 +51,8 @@ export default function Dashboard() {
   const [salesError, setSalesError] = useState("");
   const [outstandingBalance, setOutstandingBalance] = useState<number>();
   const [outstandingError, setOutstandingError] = useState("");
+  const [amcExpiringCount, setAmcExpiringCount] = useState<number>();
+  const [amcError, setAmcError] = useState("");
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -99,18 +101,30 @@ export default function Dashboard() {
       .catch((e: Error) => setOutstandingError(e.message));
   }, []);
 
+  const loadAmcExpiring = useCallback(() => {
+    amcService
+      .getSummary()
+      .then((summary) => {
+        setAmcExpiringCount(summary.expiringSoon);
+        setAmcError("");
+      })
+      .catch((e: Error) => setAmcError(e.message));
+  }, []);
+
   useEffect(() => {
     dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     loadCustomers();
     loadLowStock();
     loadCompletedSales();
     loadOutstanding();
+    loadAmcExpiring();
 
     const onSync = () => {
       loadCustomers();
       loadLowStock();
       loadCompletedSales();
       loadOutstanding();
+      loadAmcExpiring();
       dashboardService.getDashboard().then(setData).catch((e: Error) => setError(e.message));
     };
     window.addEventListener("focus", onSync);
@@ -119,7 +133,7 @@ export default function Dashboard() {
       window.removeEventListener("focus", onSync);
       window.removeEventListener("storage", onSync);
     };
-  }, [loadCustomers, loadLowStock, loadCompletedSales, loadOutstanding]);
+  }, [loadCustomers, loadLowStock, loadCompletedSales, loadOutstanding, loadAmcExpiring]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -186,7 +200,7 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-slate-500">
-          AMCs expiring shows sample data. All other cards, charts, and tables use current module records.
+          All cards, charts, and tables use current module records.
         </p>
       </div>
 
@@ -262,7 +276,11 @@ export default function Dashboard() {
             value={lowStockError ? "—" : lowStockCount === undefined ? "…" : String(lowStockCount)}
             note={lowStockError ? "Could not load inventory count" : "At or below reorder level · From inventory records"}
           />
-          <StatCard label="AMCs expiring" value={String(data.amcExpiring)} note="In the next 30 days · Sample data" />
+          <StatCard
+            label="AMCs expiring"
+            value={amcError ? "—" : amcExpiringCount === undefined ? "…" : String(amcExpiringCount)}
+            note={amcError ? "Could not load AMC count" : "In the next 30 days · From AMC records"}
+          />
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="min-w-0 lg:col-span-2">

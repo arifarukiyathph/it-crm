@@ -1,10 +1,46 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { AmcStatusBadge } from "../components/amc/AmcStatusBadge";
 import CustomerFormModal from "../components/customers/CustomerFormModal";
 import { Card, ConfirmDialog, Modal, StatusBadge } from "../components/ui";
 import DataTable, { type Column } from "../components/ui/DataTable";
-import { customerService, dashboardService } from "../services";
-import type { Customer, CustomerInput, CustomerType, ServiceRequest } from "../types";
+import { amcService, customerService, dashboardService } from "../services";
+import type { AmcContract, Customer, CustomerInput, CustomerType, ServiceRequest } from "../types";
+
+const inr = (n: number) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(n);
+
+const amcColumns: Column<AmcContract>[] = [
+  {
+    header: "AMC ID",
+    cell: (c) => (
+      <Link to={`/amc/${encodeURIComponent(c.id)}`} className="font-mono text-xs font-semibold text-brand hover:underline">
+        {c.id}
+      </Link>
+    ),
+  },
+  {
+    header: "Period",
+    cell: (c) => <span className="whitespace-nowrap tabular-nums text-slate-700">{c.startDate} to {c.endDate}</span>,
+  },
+  {
+    header: "Products",
+    cell: (c) => <span className="tabular-nums text-slate-700">{c.coveredProducts.length}</span>,
+  },
+  {
+    header: "Amount",
+    className: "text-right",
+    cell: (c) => <span className="whitespace-nowrap tabular-nums text-ink">{inr(c.amount)}</span>,
+  },
+  {
+    header: "Status",
+    cell: (c) => <AmcStatusBadge status={c.status} />,
+  },
+];
 
 const requestColumns: Column<ServiceRequest>[] = [
   { header: "Request", cell: (r) => <span className="font-mono text-xs font-medium">{r.id}</span> },
@@ -37,6 +73,9 @@ export default function CustomerProfile() {
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [requestsLoading, setRequestsLoading] = useState(true);
   const [requestsError, setRequestsError] = useState("");
+  const [contracts, setContracts] = useState<AmcContract[]>([]);
+  const [contractsLoading, setContractsLoading] = useState(true);
+  const [contractsError, setContractsError] = useState("");
   const [selectedRequest, setSelectedRequest] = useState<ServiceRequest>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,26 +91,39 @@ export default function CustomerProfile() {
       setError("Invalid customer ID.");
       setLoading(false);
       setRequestsLoading(false);
+      setContractsLoading(false);
       return;
     }
     setLoading(true);
     setError("");
     setRequestsLoading(true);
     setRequestsError("");
+    setContractsLoading(true);
+    setContractsError("");
     try {
       const data = await customerService.getById(id);
       setCustomer(data);
-      try {
-        const customerRequests = await dashboardService.getServiceRequestsByCustomer(data.id);
-        setRequests(customerRequests);
-      } catch (reqErr) {
-        setRequestsError(reqErr instanceof Error ? reqErr.message : "Could not load service requests.");
-      } finally {
-        setRequestsLoading(false);
+      const [reqResult, amcResult] = await Promise.allSettled([
+        dashboardService.getServiceRequestsByCustomer(data.id),
+        amcService.list({ customerId: data.id }),
+      ]);
+      if (reqResult.status === "fulfilled") {
+        setRequests(reqResult.value);
+      } else {
+        setRequestsError(reqResult.reason instanceof Error ? reqResult.reason.message : "Could not load service requests.");
       }
+      setRequestsLoading(false);
+
+      if (amcResult.status === "fulfilled") {
+        setContracts(amcResult.value);
+      } else {
+        setContractsError(amcResult.reason instanceof Error ? amcResult.reason.message : "Could not load AMC contracts.");
+      }
+      setContractsLoading(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load customer profile.");
       setRequestsLoading(false);
+      setContractsLoading(false);
     } finally {
       setLoading(false);
     }
@@ -267,6 +319,25 @@ export default function CustomerProfile() {
             rows={requests}
             onSelect={setSelectedRequest}
             emptyMessage="No service requests linked to this customer."
+          />
+        )}
+      </Card>
+
+      <Card title="AMC contracts">
+        {contractsError ? (
+          <p role="alert" className="text-sm text-red-700">{contractsError}</p>
+        ) : contractsLoading ? (
+          <p className="text-sm text-slate-500">Loading AMC contracts…</p>
+        ) : (
+          <DataTable
+            columns={amcColumns}
+            rows={contracts}
+            emptyMessage="No AMC contracts linked to this customer."
+            renderActions={(c) => (
+              <Link to={`/amc/${encodeURIComponent(c.id)}`} className="font-medium text-brand hover:underline">
+                View
+              </Link>
+            )}
           />
         )}
       </Card>
